@@ -98,6 +98,7 @@ header{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(5,5,7,.85);bor
 .note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--violet);padding-left:12px;margin-top:16px}
 @media(max-width:820px){.work{grid-template-columns:1fr}}
 
+
 /* ===== Steps & cards ===== */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;list-style:none;counter-reset:s}
 .steps li{counter-increment:s}
@@ -204,10 +205,10 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
 <section id="detector">
   <div class="wrap">
     <h2>AI Image Detector</h2>
-    <p class="lead">Upload a JPG, PNG or WEBP image (up to 12 MB). The image is analyzed by Sightengine through our secure backend.</p>
+    <p class="lead">Upload a JPG, PNG or WEBP image (up to 12 MB). It is analyzed by Sightengine through our secure backend.</p>
 
     <div class="glass">
-      <!-- Step 1: choose image -->
+      <!-- Step 1: choose an image -->
       <label class="drop" id="drop" for="file" tabindex="0">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
         <strong>Choose an image or drop it here</strong>
@@ -215,7 +216,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
       </label>
       <input type="file" id="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="sr">
 
-      <!-- Step 2: preview + analyze -->
+      <!-- Step 2: preview + analyze + dashboard -->
       <div class="work hidden" id="work">
         <div>
           <img id="preview" class="preview" alt="Selected image preview" decoding="async">
@@ -228,7 +229,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
 
         <!-- Dashboard -->
         <div aria-live="polite" id="dash">
-          <div class="status hidden" id="loading"><div class="spin"></div><span id="loadingText">Analyzing image…</span></div>
+          <div class="status hidden" id="loading"><div class="spin"></div><span>Analyzing image…</span></div>
           <div id="idle" class="note">Press <b>Analyze Image</b> to send this image for analysis.</div>
           <div class="msg err hidden" id="error" role="alert"></div>
 
@@ -239,7 +240,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
             <div class="meter hidden" id="mAi"><div class="lbl"><span>AI-generated probability</span><span id="mAiVal"></span></div><div class="bar"><i id="mAiBar"></i></div></div>
             <div class="meter hidden" id="mDf"><div class="lbl"><span>Manipulation indicator (deepfake)</span><span id="mDfVal"></span></div><div class="bar"><i id="mDfBar"></i></div></div>
             <p class="note" id="conf"></p>
-            <p class="note"><b>Limitations:</b> AI detection is probabilistic and can be wrong. Compression, screenshots, editing and new generators can all affect scores. Treat this as one signal, and also check the image's source.</p>
+            <p class="note"><b>Limitations:</b> AI detection is probabilistic and can be wrong. Compression, screenshots, editing and new AI tools can all affect scores. Treat this as one signal, and also check the image's source.</p>
             <div class="row"><button class="btn primary" id="again" type="button">Analyze Another Image</button></div>
           </div>
         </div>
@@ -283,8 +284,9 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
   <div class="wrap">
     <h2>Contact</h2>
     <p class="lead">Questions, feedback or a project demo request? Reach the team using the address below.</p>
-    <!-- TODO: replace with your team's real email address -->
-    <a class="btn primary" id="mailBtn" href="mailto:YOUR_TEAM_EMAIL@example.com?subject=BEYOND%20REALITY">Email the team</a>
+    <!-- Opens the visitor's default email app with the subject pre-filled -->
+    <a class="btn primary" id="mailBtn" href="mailto:aadarshmalviya45@gmail.com?subject=BEYOND%20REALITY">Email the team</a>
+    <p style="margin-top:14px;color:var(--muted);font-size:.95rem">Or write to us at <a href="mailto:aadarshmalviya45@gmail.com?subject=BEYOND%20REALITY" style="color:var(--text);text-decoration:underline">aadarshmalviya45@gmail.com</a></p>
   </div>
 </section>
 </main>
@@ -319,22 +321,19 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
   'use strict';
 
   /* ===== CONFIG: the only place to change when connecting your backend =====
-     Local test:   'http://localhost:3000/api/analyze-image'
-     Production:   'https://your-backend-domain.com/api/analyze-image'
+     Same server (recommended): '/api/analyze-image'
+     Backend on another domain: 'https://your-backend-domain.com/api/analyze-image'
      Never put Sightengine keys here. They live only on the backend. */
   var API_URL = '/api/analyze-image';
   var MAX_BYTES = 12 * 1024 * 1024;
   var ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
   var TIMEOUT_MS = 30000;
-
-  /* Score thresholds used to turn provider scores into a label.
-     Scores in between are reported as Inconclusive. */
-  var HIGH = 0.7, LOW = 0.3;
+  var HIGH = 0.7, LOW = 0.3;       /* score thresholds that turn provider scores into labels */
 
   var $ = function (id) { return document.getElementById(id); };
   var el = {
-    burger: $('burger'), menu: $('menu'), file: $('file'), drop: $('drop'), work: $('work'),
-    preview: $('preview'), analyze: $('analyze'), replace: $('replace'), remove: $('remove'),
+    file: $('file'), drop: $('drop'), work: $('work'), preview: $('preview'),
+    analyze: $('analyze'), replace: $('replace'), remove: $('remove'),
     loading: $('loading'), idle: $('idle'), error: $('error'), fileError: $('fileError'),
     result: $('result'), verdict: $('verdict'), explain: $('explain'), conf: $('conf'), again: $('again')
   };
@@ -344,24 +343,24 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
 
   /* ----- Mobile menu ----- */
   function setMenu(open) {
-    el.menu.classList.toggle('open', open);
-    el.burger.setAttribute('aria-expanded', String(open));
+    $('menu').classList.toggle('open', open);
+    $('burger').setAttribute('aria-expanded', String(open));
   }
-  el.burger.addEventListener('click', function () { setMenu(!el.menu.classList.contains('open')); });
-  el.menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setMenu(false); });
+  $('burger').addEventListener('click', function () { setMenu(!$('menu').classList.contains('open')); });
+  $('menu').addEventListener('click', function (e) { if (e.target.tagName === 'A') setMenu(false); });
 
-  /* ----- File selection and validation ----- */
+  /* ----- Helpers ----- */
   function show(node, on) { node.classList.toggle('hidden', !on); }
-
-  function showFileError(text) {
-    el.fileError.textContent = text;
-    show(el.fileError, !!text);
+  function showFileError(text) { el.fileError.textContent = text; show(el.fileError, !!text); }
+  function resetResults() {
+    show(el.result, false); show(el.error, false); show(el.loading, false); show(el.idle, true);
+    el.analyze.disabled = false;
   }
 
+  /* ----- File validation ----- */
   function validate(file) {
     var name = (file.name || '').toLowerCase();
-    var typeOk = ALLOWED.indexOf(file.type) !== -1 ||
-      (!file.type && /\.(jpe?g|png|webp)$/.test(name));   /* some Android pickers return an empty type */
+    var typeOk = ALLOWED.indexOf(file.type) !== -1 || (!file.type && /\.(jpe?g|png|webp)$/.test(name));  /* some phones give an empty type */
     if (!typeOk) {
       if (/\.(heic|heif)$/.test(name) || /heic|heif/.test(file.type)) return 'HEIC/HEIF photos are not supported. Please choose a JPG, PNG or WEBP image.';
       return 'Unsupported file type' + (file.type ? ' (' + file.type + ')' : '') + '. Please choose a JPG, PNG or WEBP image.';
@@ -371,19 +370,22 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
     return '';
   }
 
-  function resetResults() {
-    show(el.result, false); show(el.error, false); show(el.loading, false); show(el.idle, true);
-    el.analyze.disabled = false;
+  function releaseFile() {
+    if (controller) controller.abort();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null; currentFile = null;
+    el.preview.removeAttribute('src');
+    el.file.value = '';
   }
 
   function setFile(file) {
     var problem = validate(file);
     if (problem) { showFileError(problem); return; }
     showFileError('');
-    clearFile(true);
+    releaseFile();
     currentFile = file;
-    previewUrl = URL.createObjectURL(file);   /* no base64 copy: saves memory on phones */
-    el.preview.onerror = function () {          /* blob: URLs can be blocked in sandboxed viewers */
+    previewUrl = URL.createObjectURL(file);        /* no base64 copy: saves memory on phones */
+    el.preview.onerror = function () {             /* blob: URLs can be blocked in sandboxed viewers */
       el.preview.onerror = null;
       var reader = new FileReader();
       reader.onload = function () { el.preview.src = reader.result; };
@@ -394,13 +396,10 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
     resetResults();
   }
 
-  function clearFile(keepLayout) {
-    if (controller) controller.abort();
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = null; currentFile = null;
-    el.preview.removeAttribute('src');
-    el.file.value = '';
-    if (!keepLayout) { show(el.work, true); show(el.work, false); show(el.drop, true); resetResults(); }
+  function startOver() {
+    releaseFile();
+    show(el.work, false); show(el.drop, true);
+    resetResults();
   }
 
   el.file.addEventListener('change', function () { if (el.file.files[0]) setFile(el.file.files[0]); });
@@ -413,8 +412,8 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
   });
   el.drop.addEventListener('drop', function (e) { if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); });
   el.replace.addEventListener('click', function () { el.file.click(); });
-  el.remove.addEventListener('click', function () { clearFile(false); });
-  el.again.addEventListener('click', function () { clearFile(false); $('detector').scrollIntoView(); });
+  el.remove.addEventListener('click', startOver);
+  el.again.addEventListener('click', function () { startOver(); $('detector').scrollIntoView(); });
 
   /* ----- Analysis request ----- */
   function showError(text) {
@@ -429,9 +428,9 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
     el.analyze.disabled = true;
 
     var body = new FormData();
-    body.append('image', currentFile);          /* field name expected by the backend */
+    body.append('image', currentFile);              /* field name expected by the backend */
     controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort('timeout'); }, TIMEOUT_MS);
+    var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
 
     fetch(API_URL, { method: 'POST', body: body, signal: controller.signal })
       .then(function (res) {
@@ -444,7 +443,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 28px;background:#030304}
       .then(renderResult)
       .catch(function (err) {
         if (err && (err.name === 'DataCloneError' || /could not be cloned/i.test(err.message || ''))) {
-          showError('This page is running inside a sandboxed preview that blocks file uploads. Save index.html and open it directly in your browser (or from your deployed site) to analyze images.');
+          showError('This page is running inside a sandboxed preview that blocks uploads. Open it from your own browser (localhost or your deployed site).');
         } else if (err && err.name === 'AbortError') {
           showError('The request took too long or was cancelled. Check your connection and try again.');
         } else if (err instanceof TypeError) {
